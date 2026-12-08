@@ -8,17 +8,17 @@
 
 ### 快速開始
 
-1. 下載或複製此儲存庫，安裝 Windows 版 Python 3（含 tkinter），並將 Python 加入 PATH。`bin/` 已提供 CrispASR Windows 執行檔與 DLL。
-2. **模型需另外下載。** 從 [Hugging Face](https://huggingface.co/cstr/cohere-transcribe-2.0-GGUF/blob/main/cohere-transcribe-2-q5_k.gguf) 下載 `cohere-transcribe-2-q5_k.gguf`（約 1.52 GB），建立 `models/`，把檔案放在 `models/cohere-transcribe-2-q5_k.gguf`。也可使用其他與 `cohere_v2` 相容的 GGUF 模型。
-3. 影片轉錄請另外準備 [FFmpeg](https://ffmpeg.org/download.html)。逐段播放需 `ffplay`，畫面預覽與燒錄需支援 `subtitles` 濾鏡（libass）的版本；燒錄另需 `libx264`。將 `ffmpeg.exe`、`ffplay.exe` 放入 `bin/` 或加到 PATH。
-4. 雙擊 `run.bat`，或執行 `python CohereTranscribe.pyw`。選模型、語言與裝置，加入音訊或影片後按「開始轉錄」。
+1. 下載此儲存庫的 ZIP 並解壓縮，或使用 Git 複製儲存庫。安裝 Windows 版 Python 3（含 tkinter），並將 Python 加到 PATH。`bin/` 已提供 CrispASR 的 Windows 執行檔與 DLL。
+2. **模型要另外下載。** 從 [Hugging Face](https://huggingface.co/cstr/cohere-transcribe-2.0-GGUF/blob/main/cohere-transcribe-2-q5_k.gguf) 下載 `cohere-transcribe-2-q5_k.gguf`（約 1.52 GB）。在主程式旁建立 `models/` 資料夾，再把模型檔放進去。也可使用其他與 `cohere_v2` 相容的 GGUF 模型。
+3. 轉錄影片需要另外安裝 [FFmpeg](https://ffmpeg.org/download.html)。逐段播放需要 `ffplay`；在影片上預覽或燒錄字幕需要支援 `subtitles` 濾鏡（libass）的版本，燒錄字幕還需要 `libx264`。請將 `ffmpeg.exe`、`ffplay.exe` 放在 `bin/`，或將兩者所在的資料夾加到 PATH。
+4. 在 `run.bat` 上按兩下，或執行 `python CohereTranscribe.pyw`。選好模型、語言與裝置，加入音訊或影片檔案，再按「開始轉錄」。
 
 ### 功能
 
-- **本機單檔或批次轉錄**：支援 14 種語音語言與自動偵測，可選 Vulkan 顯卡或 CPU。影片透過 FFmpeg 擷取音軌。批次逐檔顯示狀態，另有最近開啟紀錄與選用的檔案拖放。
-- **字幕與逐字稿**：依字／詞級時間戳、停頓與標點自動切段。可選 SRT（預設）、VTT、TXT、ASS，直接存到來源檔旁；更換格式不用重轉。可逐段播放、循環、複製單段或全文。
-- **字幕翻譯**：預設勾選，可關閉。支援繁中、簡中、英文、日文、韓文，另存雙語或純譯文檔（例如 `video.zh-Hant.srt`）。轉錄可離線進行；啟用翻譯時會連網將字幕文字傳給 Google 翻譯，無需 API 金鑰。
-- **字幕工具**：品質檢查與自動修正、整份字幕時間偏移、自訂用詞替換、簡繁轉換、影片畫面預覽，以及輸出 `檔名.hardsub.mp4`。預覽及燒錄使用 SRT；ASS 檔可用於需要樣式的後製流程。
+- **本機轉錄**：可轉錄單一檔案，也可一次加入多個檔案，依序處理並顯示各檔案的進度。支援 14 種語言及自動偵測，可選用支援 Vulkan 的顯示卡或 CPU。轉錄影片時會用 FFmpeg 擷取音軌。程式也會記住最近開啟的檔案，並可加裝套件啟用拖放功能。
+- **字幕與逐字稿**：依每個字或詞的時間碼、停頓與標點自動分段。可匯出 SRT（預設）、VTT、TXT 或 ASS，檔案會儲存在來源檔所在的資料夾。更換輸出格式不用重新轉錄；也可播放或循環播放單段，並複製單段或全文。
+- **字幕翻譯**：預設開啟，可自行關閉。可翻成繁體中文、簡體中文、英文、日文或韓文，並另存為雙語字幕或只含譯文的字幕（例如 `video.zh-Hant.srt`）。轉錄可離線進行；開啟翻譯時，字幕文字會透過網路傳送給 Google 翻譯，不需要 API 金鑰。
+- **字幕工具**：可檢查字幕品質並自動修正、將整份字幕提前或延後、套用自訂用詞，以及轉換簡體字與繁體字。也可在影片上預覽字幕，或把字幕燒錄到畫面中，輸出 `檔名.hardsub.mp4`。預覽和燒錄使用 SRT；後製需要字幕樣式時可匯出 ASS。
 - **五種介面語言**：繁體中文（預設）、簡體中文、英文、日文、韓文。
 
 選用功能：`python -m pip install tkinterdnd2 opencc-python-reimplemented`（拖放、簡繁轉換）。詳見 [繁體中文使用說明](使用說明.md)。
@@ -52,7 +52,7 @@ With the model, a Vulkan-capable device and driver, and `samples/jfk.wav` in pla
 python CohereTranscribe.pyw --selftest
 ```
 
-The test uses local inference and offline translation fixtures. 自測使用本機模型及離線譯文範例。
+The test uses local inference and offline translation fixtures. 自我測試會在本機執行模型，並用範例譯文檢查字幕輸出。
 
 ## Third-party licenses / 第三方授權
 

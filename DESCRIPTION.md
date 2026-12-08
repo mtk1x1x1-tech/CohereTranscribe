@@ -2,7 +2,7 @@
 
 ## 繁體中文
 
-Windows 桌面語音轉錄與字幕工具。支援 Vulkan／CPU 本機批次轉錄、選用 Google 字幕翻譯、字幕品檢、預覽與燒錄，匯出 SRT／VTT／TXT／ASS。
+Windows 桌面語音轉錄與字幕工具。可用顯示卡（Vulkan）或 CPU 在本機批次轉錄音訊和影片，匯出 SRT、VTT、TXT 或 ASS。支援字幕品質檢查、預覽與燒錄，也可選用 Google 翻譯。
 
 ## English
 
