@@ -1,6 +1,6 @@
-"""Cohere Transcribe 2.0 桌面轉錄工具（CrispASR cohere_v2 引擎）。
+"""CohereTranscribe 桌面轉錄工具（CrispASR cohere_v2 引擎）。
 
-比照 WhisperDesktop：選模型 → 選音檔 → 轉錄 → 匯出 TXT/SRT/VTT。
+比照 WhisperDesktop：選模型 → 選音檔 → 轉錄 → 匯出 TXT/SRT/VTT/ASS。
 介面預設繁體中文，可切換 简中 / English / 日本語 / 한국어。
 路徑一律轉成 ASCII 相對路徑再交給 crispasr.exe（它吃不下含中文的參數）。
 """
@@ -22,6 +22,7 @@ from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
 BASE = Path(__file__).resolve().parent
+APP_TITLE = "CohereTranscribe 2.0.1"
 EXE = BASE / "bin" / "crispasr.exe"
 MODELS = BASE / "models"
 WORK = BASE / "_work"
@@ -58,20 +59,20 @@ S = {
     "zh-Hant": dict(
         model="模型", audio_lang="語言", device="裝置", ui_lang="介面",
         pick="選擇音檔／影片…", start="開始轉錄", stop="停止", ready="就緒",
-        loading="載入模型／轉錄中…（第一次會編譯 GPU shader，約 20 秒）",
-        auto="自動偵測", no_speech="(沒有偵測到語音)", failed="轉錄失敗",
+        loading="正在載入模型或轉錄…（首次使用 Vulkan 可能需要編譯著色器）",
+        auto="自動偵測", no_speech="（未偵測到語音）", failed="轉錄失敗",
         failed_short="失敗", stopped="已停止", open_folder="開啟輸出資料夾",
         copy="複製全文", copied="已複製",
-        hint="字幕自動存到影片旁邊；有翻譯時另存 name.zh-Hant.srt",
-        col_time="時間", col_text="文字", play_seg="播放本段",
-        loop_seg="循環", play_stop="停止播放", copy_seg="複製本段",
-        playing="播放中", pick_seg="先在左邊選一段字幕",
+        hint="字幕會儲存在來源檔所在的資料夾，譯文會另存新檔。",
+        col_time="時間碼", col_text="原文", play_seg="播放這一段",
+        loop_seg="循環播放", play_stop="停止播放", copy_seg="複製這一段",
+        playing="播放中", pick_seg="請先在左側清單選取一段字幕",
         no_seg="還沒有字幕，先按「開始轉錄」",
-        need_file="請先選擇有效的音檔或影片",
-        need_model="models\\ 資料夾裡沒有 .gguf 模型",
-        no_ffmpeg="找不到 ffmpeg。影片要先抽音軌，請安裝 ffmpeg 或把 ffmpeg.exe 放進 bin\\ 資料夾。",
-        no_audio="這個檔案沒有音軌（沒有聲音），無法轉錄。",
-        status="{stat}｜耗時 {sec:.1f}s｜已存 {files}",
+        need_file="請先選取要轉錄的音檔或影片",
+        need_model="找不到模型。請將 .gguf 模型檔放進 models\\ 資料夾，再重新開啟程式。",
+        no_ffmpeg="找不到 FFmpeg。轉錄影片需要先擷取音軌，請安裝 FFmpeg，或把 ffmpeg.exe 放進 bin\\ 資料夾。",
+        no_audio="這個檔案沒有音軌，無法轉錄。",
+        status="{stat}｜耗時 {sec:.1f} 秒｜已儲存：{files}",
         picker="音訊／影片", all_files="所有檔案"),
     "zh-Hans": dict(
         model="模型", audio_lang="语言", device="设备", ui_lang="界面",
@@ -149,11 +150,11 @@ S = {
 
 # 翻譯相關字串（單獨維護，避免動到上面五份主字典）
 _TR_STRINGS = {
-    "zh-Hant": dict(tr_on="翻譯", tr_to="翻成", tr_bi="雙語（上譯文／下原文）",
-                    tr_only="只留譯文", tr_btn="開始翻譯",
-                    tr_doing="呼叫 Google 翻譯中…", tr_done="已翻譯 {n} 段，另存 {files}",
-                    tr_fail="翻譯失敗（需連網；原文已保留）",
-                    tr_429="Google 翻譯暫時限流（429），稍後再按一次「開始翻譯」",
+    "zh-Hant": dict(tr_on="翻譯", tr_to="翻成", tr_bi="雙語（譯文在上，原文在下）",
+                    tr_only="只保留譯文", tr_btn="開始翻譯",
+                    tr_doing="正在使用 Google 翻譯…", tr_done="已翻譯 {n} 段，另存為：{files}",
+                    tr_fail="翻譯失敗，原文已保留。請確認網路連線後再試一次。",
+                    tr_429="Google 翻譯暫時限制請求次數（429）。請稍後再按「開始翻譯」。",
                     col_tr="譯文", tr_none="沒有可翻譯的字幕", fmt_l="輸出格式"),
     "zh-Hans": dict(tr_on="翻译", tr_to="翻成", tr_bi="双语（上译文／下原文）",
                     tr_only="只留译文", tr_btn="开始翻译",
@@ -188,25 +189,27 @@ _TOOL_STRINGS = {
     "zh-Hant": dict(
         menu_file="檔案", menu_sub="字幕", menu_help="說明",
         open_file="開啟單一檔案…", add_batch="加入批次（可多選）…", clear_batch="清空批次清單",
-        quit="結束", recent="最近開啟", no_recent="(尚無紀錄)",
+        quit="結束", recent="最近開啟的檔案", no_recent="（尚無紀錄）",
         col_file="檔案", col_state="狀態",
         st_queued="待處理", st_running="轉錄中…", st_done="完成", st_fail="失敗",
-        batch_prog="第 {i}/{n} 檔：{name}",
-        batch_done="{ok}/{n} 檔完成（{sec:.1f}s）",
-        qc="字幕品質檢查…", qc_title="字幕品質檢查", qc_none="沒有任何問題，可以直接交出去。",
-        qc_found="找到 {n} 個問題", qc_fix="自動修正", qc_fixed="已修正 {n} 處並重寫字幕",
+        batch_prog="正在轉錄第 {i} 個檔案（共 {n} 個）：{name}",
+        batch_done="已完成 {ok} 個檔案，共 {n} 個（{sec:.1f} 秒）",
+        qc="字幕品質檢查…", qc_title="字幕品質檢查", qc_none="未發現字幕品質問題。",
+        qc_found="發現 {n} 個問題", qc_fix="自動修正", qc_fixed="已修正 {n} 處並重新儲存字幕",
         qc_empty="目前沒有字幕可檢查", qc_close="關閉",
-        q_short="太短（<1s）", q_long="太長（>7.5s）", q_cps="字數/秒過高",
+        qc_cue="段落", qc_issue="問題", qc_detail="詳細資訊",
+        q_short="顯示時間太短（未滿 0.9 秒）", q_long="顯示時間太長（超過 7.5 秒）", q_cps="每秒字數過多",
         q_lines="超過兩行", q_overlap="與下一段重疊",
-        t_off="時間偏移…", t_off_title="整份時間偏移", t_off_lbl="偏移毫秒（負數＝提前）",
+        t_off="時間偏移…", t_off_title="調整整份字幕的時間", t_off_lbl="調整量（毫秒，負數表示提前）",
         t_off_apply="套用", t_off_hint="例如 -350 表示整份字幕提前 0.35 秒",
         gloss="用詞表…", gloss_title="用詞表（原文=取代）", gloss_apply="儲存並套用",
-        gloss_saved="用詞表已儲存，已套用到目前字幕", gloss_hint="一行一組，格式：原文=取代",
+        gloss_saved="已儲存用詞表", gloss_hint="每行一組，格式：原文=取代",
         to_trad="簡體 → 繁體", to_simp="繁體 → 簡體",
-        cc_no="需要 opencc： pip install opencc-python-reimplemented", cc_done="已轉換 {n} 個字",
-        preview="字幕預覽（疊在畫面上）", burn="燒字幕到影片…",
-        burning="正在燒字幕，請稍候…", burn_done="已輸出 {name}",
-        burn_no_video="燒字幕需要影片檔（目前是音訊）", burn_fail="燒字幕失敗",
+        cc_no="請先安裝 OpenCC：pip install opencc-python-reimplemented", cc_done="已轉換 {n} 個字元",
+        preview="在影片上預覽字幕", burn="將字幕燒錄到影片…",
+        burning="正在燒錄字幕，請稍候…", burn_done="已輸出：{name}",
+        burn_no_video="這項功能只能用於影片。請選取影片檔。",
+        burn_fail="字幕燒錄失敗",
         help_open="使用說明"),
     "zh-Hans": dict(
         menu_file="文件", menu_sub="字幕", menu_help="帮助",
@@ -219,6 +222,7 @@ _TOOL_STRINGS = {
         qc="字幕质量检查…", qc_title="字幕质量检查", qc_none="没有任何问题，可以直接交付。",
         qc_found="发现 {n} 个问题", qc_fix="自动修正", qc_fixed="已修正 {n} 处并重写字幕",
         qc_empty="目前没有字幕可检查", qc_close="关闭",
+        qc_cue="段落", qc_issue="问题", qc_detail="详细信息",
         q_short="太短（<1s）", q_long="太长（>7.5s）", q_cps="每秒字数过多",
         q_lines="超过两行", q_overlap="与下一段重叠",
         t_off="时间偏移…", t_off_title="整体时间偏移", t_off_lbl="偏移毫秒（负数＝提前）",
@@ -242,6 +246,7 @@ _TOOL_STRINGS = {
         qc="Check subtitle quality…", qc_title="Subtitle quality", qc_none="No issues found — ready to ship.",
         qc_found="{n} issue(s) found", qc_fix="Fix automatically", qc_fixed="Fixed {n} and rewrote subtitles",
         qc_empty="No subtitles to check", qc_close="Close",
+        qc_cue="Cue", qc_issue="Issue", qc_detail="Details",
         q_short="too short (<1s)", q_long="too long (>7.5s)", q_cps="characters/second too high",
         q_lines="more than 2 lines", q_overlap="overlaps next cue",
         t_off="Time offset…", t_off_title="Shift all subtitles", t_off_lbl="Offset in ms (negative = earlier)",
@@ -266,6 +271,7 @@ _TOOL_STRINGS = {
         qc="字幕の品質チェック…", qc_title="字幕の品質チェック", qc_none="問題はありません。",
         qc_found="{n} 件の問題", qc_fix="自動修正", qc_fixed="{n} か所を修正して保存しました",
         qc_empty="チェックできる字幕がありません", qc_close="閉じる",
+        qc_cue="字幕区間", qc_issue="問題", qc_detail="詳細",
         q_short="短すぎ（<1s）", q_long="長すぎ（>7.5s）", q_cps="1 秒あたりの文字数が多い",
         q_lines="3 行以上", q_overlap="次の字幕と重複",
         t_off="時間オフセット…", t_off_title="字幕全体をずらす", t_off_lbl="オフセット (ms・負で早める)",
@@ -290,6 +296,7 @@ _TOOL_STRINGS = {
         qc="자막 품질 검사…", qc_title="자막 품질 검사", qc_none="문제가 없습니다.",
         qc_found="{n}개 문제 발견", qc_fix="자동 수정", qc_fixed="{n}곳을 수정해 저장했습니다",
         qc_empty="검사할 자막이 없습니다", qc_close="닫기",
+        qc_cue="구간", qc_issue="문제", qc_detail="세부 정보",
         q_short="너무 짧음 (<1s)", q_long="너무 김 (>7.5s)", q_cps="초당 글자 수 초과",
         q_lines="3줄 이상", q_overlap="다음 자막과 겹침",
         t_off="시간 오프셋…", t_off_title="자막 전체 이동", t_off_lbl="오프셋(ms, 음수=앞당김)",
@@ -645,8 +652,8 @@ def write_translation(tcues, base: Path, suffix: str, bilingual: bool):
 
 
 # --- ASS 字幕（雙語可以分開設定字級／顏色／位置）-----------------------------
-ASS_HEAD = """[Script Info]
-; Cohere Transcribe 2.0
+ASS_HEAD = f"""[Script Info]
+; {APP_TITLE}
 ScriptType: v4.00+
 PlayResX: 1920
 PlayResY: 1080
@@ -693,12 +700,12 @@ def write_ass(cues, path: Path, translated: bool = False, bilingual: bool = True
 
 
 # --- 用詞表（固定專有名詞／人名譯法）----------------------------------------
-GLOSSARY_HEAD = """# 用詞表：一行一組「原文=取代」
-# '#' 開頭是註解。改完存檔，回到程式按「用詞表」→「套用」即可重寫字幕。
-# 例：
+GLOSSARY_HEAD = """# 用詞表：每行一組，格式為「原文=取代」。
+# 以 # 開頭的行是註解，不會套用到字幕。
+# 編輯後按「儲存並套用」即可更新目前的字幕。
+# 例如：
 # OpenAI=Open AI
 # 台灣=臺灣
-# 裡=裏
 """
 
 
@@ -1095,7 +1102,7 @@ class App:
         self.playing_idx = None  # 正在試聽的分段索引
         self.trs = []           # 目前這份字幕的譯文（與 segs 對齊）
         self.tr_code = ""       # 目前譯文的語言代碼，例如 zh-Hant
-        self.tr_idx = 1         # 翻譯目標（0＝不翻譯，1＝繁體中文）
+        self.tr_idx = None      # 尚未手動選擇時，跟隨介面語言
         self.tr_busy = False
         self.tr_gen = 0         # 每次重新翻譯 +1，舊結果直接丟棄
         self.tq = queue.Queue()  # 翻譯執行緒 → UI
@@ -1310,14 +1317,17 @@ class App:
     def build_tr_targets(self):
         """翻譯目標下拉（只有語言；開不開翻譯由旁邊的勾選框決定）。"""
         self.trcb.configure(values=[n for n, _, _ in TR_TARGETS])
-        self.tr_idx = max(0, min(self.tr_idx, len(TR_TARGETS) - 1))
-        self.trcb.current(self.tr_idx)
+        index = self.tr_idx
+        if index is None:
+            index = next((i for i, (_, code, _) in enumerate(TR_TARGETS) if code == self.ui), 0)
+        self.trcb.current(index)
 
     def tr_target(self):
         """回傳 (顯示代碼, Google 語言碼)；未勾選翻譯回 None。"""
         if not self.tr_on.get():
             return None
-        return TR_TARGETS[self.tr_idx][1], TR_TARGETS[self.tr_idx][2]
+        _, code, google_code = TR_TARGETS[self.trcb.current()]
+        return code, google_code
 
     # --- 翻譯設定：勾選開關、目標語言、雙語/只譯文，記在 _work\tr_cfg.txt ---
     def _load_tr_cfg(self):
@@ -1327,14 +1337,19 @@ class App:
             parts = []
         if len(parts) >= 3:
             self.tr_on.set(parts[0] == "1")
-            self.tr_idx = max(0, min(int(parts[1]), len(TR_TARGETS) - 1))
+            try:
+                index = int(parts[1])
+            except ValueError:
+                index = -1
+            self.tr_idx = index if 0 <= index < len(TR_TARGETS) else None
             self.tr_mode.set(parts[2] if parts[2] in ("bi", "only") else "bi")
 
     def _save_tr_cfg(self):
         try:
             WORK.mkdir(exist_ok=True)
-            TR_CFG.write_text("%d %d %s" % (1 if self.tr_on.get() else 0, self.tr_idx,
-                                            self.tr_mode.get()), encoding="utf-8")
+            target = "auto" if self.tr_idx is None else self.tr_idx
+            TR_CFG.write_text(f"{int(self.tr_on.get())} {target} {self.tr_mode.get()}",
+                              encoding="utf-8")
         except OSError:
             pass
 
@@ -1436,7 +1451,7 @@ class App:
         return self._copy_out("." + self.tr_code)
 
     def retranslate(self):
-        self.root.title("Cohere Transcribe 2.0")
+        self.root.title(APP_TITLE)
         self.w["model_l"].configure(text=self.t("model"))
         self.w["audio_l"].configure(text=self.t("audio_lang"))
         self.w["device_l"].configure(text=self.t("device"))
@@ -1957,8 +1972,8 @@ class App:
         lbl.pack(fill="x")
         cols = ("i", "k", "d")
         tv = ttk.Treeview(top, columns=cols, show="headings", height=12)
-        for c, w, key in zip(cols, (70, 240, 120), ("i", "k", "d")):
-            tv.heading(c, text=key)
+        for c, w, key in zip(cols, (70, 240, 120), ("qc_cue", "qc_issue", "qc_detail")):
+            tv.heading(c, text=self.t(key))
             tv.column(c, width=w, anchor="w", stretch=(c == "k"))
         sb = ttk.Scrollbar(top, command=tv.yview)
         tv.configure(yscrollcommand=sb.set)

@@ -1,4 +1,4 @@
-# CohereTranscribe
+# CohereTranscribe 2.0.1
 
 [繁體中文](#繁體中文) · [English](#english)
 
@@ -17,7 +17,7 @@
 
 - **本機轉錄**：可轉錄單一檔案，也可一次加入多個檔案，依序處理並顯示各檔案的進度。支援 14 種語言及自動偵測，可選用支援 Vulkan 的顯示卡或 CPU。轉錄影片時會用 FFmpeg 擷取音軌。程式也會記住最近開啟的檔案，並可加裝套件啟用拖放功能。
 - **字幕與逐字稿**：依每個字或詞的時間碼、停頓與標點自動分段。可匯出 SRT（預設）、VTT、TXT 或 ASS，檔案會儲存在來源檔所在的資料夾。更換輸出格式不用重新轉錄；也可播放或循環播放單段，並複製單段或全文。
-- **字幕翻譯**：預設開啟，可自行關閉。可翻成繁體中文、簡體中文、英文、日文或韓文，並另存為雙語字幕或只含譯文的字幕（例如 `video.zh-Hant.srt`）。轉錄可離線進行；開啟翻譯時，字幕文字會透過網路傳送給 Google 翻譯，不需要 API 金鑰。
+- **字幕翻譯**：預設開啟，可自行關閉。翻譯語言預設跟隨介面語言，例如英文介面預設翻成英文；手動選擇後則會記住偏好。可另存為雙語字幕或只含譯文的字幕（例如 `video.zh-Hant.srt`）。轉錄可離線進行；開啟翻譯時，字幕文字會透過網路傳送給 Google 翻譯，不需要 API 金鑰。
 - **字幕工具**：可檢查字幕品質並自動修正、將整份字幕提前或延後、套用自訂用詞，以及轉換簡體字與繁體字。也可在影片上預覽字幕，或把字幕燒錄到畫面中，輸出 `檔名.hardsub.mp4`。預覽和燒錄使用 SRT；後製需要字幕樣式時可匯出 ASS。
 - **五種介面語言**：繁體中文（預設）、簡體中文、英文、日文、韓文。
 
@@ -38,7 +38,7 @@
 
 - **Local single-file and batch transcription:** 14 speech languages plus automatic detection, with Vulkan or CPU. FFmpeg extracts the audio track from video. The queue shows per-file status and supports recent files and optional drag and drop.
 - **Subtitles and transcripts:** Cues are built from word or character timestamps, pauses, and punctuation. Export SRT (default), VTT, TXT, or ASS beside the source file. Change formats without retranscribing. Play or loop individual segments and copy a segment or the full transcript.
-- **Subtitle translation:** Enabled by default and can be turned off. Translate into Traditional Chinese, Simplified Chinese, English, Japanese, or Korean. Save bilingual or translation-only output separately, such as `video.en.srt`. Transcription runs offline; enabling translation sends subtitle text to Google Translate over the internet without an API key.
+- **Subtitle translation:** Enabled by default and can be turned off. The default target follows the UI language (for example, an English UI defaults to English). A manual choice is saved. Save bilingual or translation-only output separately, such as `video.en.srt`. Transcription runs offline; enabling translation sends subtitle text to Google Translate over the internet without an API key.
 - **Subtitle tools:** Quality checks and automatic fixes, whole-file timing shifts, glossary replacements, Simplified/Traditional Chinese conversion, video overlay preview, and hardcoded subtitles in `filename.hardsub.mp4`. Preview and burn-in use SRT; export ASS for styled subtitles.
 - **Five UI languages:** Traditional Chinese (default), Simplified Chinese, English, Japanese, and Korean.
 
