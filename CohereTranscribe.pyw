@@ -20,9 +20,17 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
+from tkinter.scrolledtext import ScrolledText
 
-BASE = Path(__file__).resolve().parent
-APP_TITLE = "CohereTranscribe 2.0.1"
+BASE = Path(sys.executable if getattr(sys, "frozen", False) else __file__).resolve().parent
+APP_TITLE = "CohereTranscribe 2.0.2"
+GUIDES = {
+    "zh-Hant": "使用說明.md",
+    "zh-Hans": "docs/zh-Hans.md",
+    "en": "docs/en.md",
+    "ja": "docs/ja.md",
+    "ko": "docs/ko.md",
+}
 EXE = BASE / "bin" / "crispasr.exe"
 MODELS = BASE / "models"
 WORK = BASE / "_work"
@@ -2146,11 +2154,19 @@ class App:
             messagebox.showerror(self.t("burn_fail"), st["msg"] or "-")
 
     def open_help(self):
-        doc = BASE / "使用說明.md"
-        if doc.is_file():
-            os.startfile(doc)
-        else:
-            messagebox.showinfo(self.t("menu_help"), str(BASE))
+        doc = BASE / GUIDES[self.ui]
+        try:
+            content = doc.read_text(encoding="utf-8")
+        except OSError as error:
+            messagebox.showerror(self.t("help_open"), str(error))
+            return
+        window = tk.Toplevel(self.root)
+        window.title(self.t("help_open"))
+        window.geometry("850x600")
+        text = ScrolledText(window, wrap="word", padx=12, pady=12)
+        text.pack(fill="both", expand=True)
+        text.insert("1.0", content)
+        text.configure(state="disabled")
 
     # --- 字幕分段：逐段試聽 ---------------------------------------------
     def fill_segments(self, segs, trs=None):

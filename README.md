@@ -1,12 +1,16 @@
-# CohereTranscribe 2.0.1
+# CohereTranscribe 2.0.2
 
-[繁體中文](#繁體中文) · [English](#english)
+[繁體中文](使用說明.md) · [简体中文](docs/zh-Hans.md) · [English](docs/en.md) · [日本語](docs/ja.md) · [한국어](docs/ko.md) · [Windows Release](https://github.com/mtk1x1x1-tech/CohereTranscribe/releases/latest)
 
 ## 繁體中文
 
 **CohereTranscribe** 是 Windows 桌面語音轉錄與字幕工具，使用 [CrispASR](https://github.com/CrispStrobe/CrispASR) 的 `cohere_v2` 後端，在本機把音訊和影片轉成逐字稿或字幕。
 
 ### 快速開始
+
+**Windows 64 位元免安裝版**：到 [GitHub Releases](https://github.com/mtk1x1x1-tech/CohereTranscribe/releases/latest) 下載 Windows ZIP，將整包解壓縮。依下方步驟 2 放好模型後，直接開啟 `CohereTranscribe.exe`，不需要另外安裝 Python。影片功能仍需另外準備步驟 3 的 FFmpeg。
+
+**從原始碼執行：**
 
 1. 下載此儲存庫的 ZIP 並解壓縮，或使用 Git 複製儲存庫。安裝 Windows 版 Python 3（含 tkinter），並將 Python 加到 PATH。`bin/` 已提供 CrispASR 的 Windows 執行檔與 DLL。
 2. **模型要另外下載。** 從 [Hugging Face](https://huggingface.co/cstr/cohere-transcribe-2.0-GGUF/blob/main/cohere-transcribe-2-q5_k.gguf) 下載 `cohere-transcribe-2-q5_k.gguf`（約 1.52 GB）。在主程式旁建立 `models/` 資料夾，再把模型檔放進去。也可使用其他與 `cohere_v2` 相容的 GGUF 模型。
@@ -28,6 +32,10 @@
 **CohereTranscribe** is a Windows desktop app that turns audio and video files into transcripts and subtitles locally using the [CrispASR](https://github.com/CrispStrobe/CrispASR) `cohere_v2` backend.
 
 ### Quick start
+
+**Portable 64-bit Windows build:** Download the Windows ZIP from [GitHub Releases](https://github.com/mtk1x1x1-tech/CohereTranscribe/releases/latest) and extract the entire archive. Add the model as described in step 2, then open `CohereTranscribe.exe`; no separate Python installation is needed. Video features still require the FFmpeg setup in step 3.
+
+**Run from source:**
 
 1. Download or clone this repository. Install Python 3 for Windows with tkinter and add Python to PATH. The CrispASR Windows executable and DLLs are included in `bin/`.
 2. **Download the model separately.** Get [`cohere-transcribe-2-q5_k.gguf`](https://huggingface.co/cstr/cohere-transcribe-2.0-GGUF/blob/main/cohere-transcribe-2-q5_k.gguf) from Hugging Face (about 1.52 GB), create `models/`, and save the file as `models/cohere-transcribe-2-q5_k.gguf`. Other GGUF models compatible with `cohere_v2` can also be placed there.
@@ -54,7 +62,9 @@ python CohereTranscribe.pyw --selftest
 
 The test uses local inference and offline translation fixtures. 自我測試會在本機執行模型，並用範例譯文檢查字幕輸出。
 
-## Third-party licenses / 第三方授權
+## License / 授權
+
+CohereTranscribe application code and documentation: [MIT](LICENSE). 本專案程式碼與文件採 MIT 授權。
 
 - CrispASR binaries: [license](bin/LICENSE) and [third-party notices](bin/THIRD_PARTY_NOTICES.txt).
 - Separately downloaded model weights: Apache 2.0; see the [model card](https://huggingface.co/cstr/cohere-transcribe-2.0-GGUF).
